@@ -60,7 +60,7 @@ const Home = () => {
             </Link>
             {!isAuthenticated && (
               <Link
-                to="/register"
+                to="/signup"
                 className="bg-white hover:bg-gray-50 text-blue-500 font-bold py-4 px-8 rounded-lg text-lg border-2 border-blue-500 transition-colors transform hover:scale-105"
               >
                 회원가입

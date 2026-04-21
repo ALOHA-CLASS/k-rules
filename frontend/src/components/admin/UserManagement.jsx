@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { authService } from '../../services/authService';
+import { showConfirm, showApiError, showToast } from '../../utils/alert';
 
 const UserManagement = ({ isOpen, onClose }) => {
   const [users, setUsers] = useState([]);
@@ -29,49 +30,46 @@ const UserManagement = ({ isOpen, onClose }) => {
   };
 
   const handleRoleChange = async (userId, newRole) => {
-    if (!window.confirm('사용자 권한을 변경하시겠습니까?')) {
-      return;
-    }
+    const ok = await showConfirm('사용자 권한을 변경하시겠습니까?');
+    if (!ok) return;
 
     try {
       await authService.updateUserRole(userId, newRole);
       setUsers(prev => prev.map(user => 
         user.id === userId ? { ...user, role: newRole } : user
       ));
+      showToast('권한이 변경되었습니다.');
     } catch (err) {
-      setError('권한 변경에 실패했습니다.');
-      console.error('Update role error:', err);
+      showApiError(err, '권한 변경에 실패했습니다.');
     }
   };
 
   const handleDeleteUser = async (userId, username) => {
-    if (!window.confirm(`사용자 "${username}"을(를) 삭제하시겠습니까?`)) {
-      return;
-    }
+    const ok = await showConfirm(`사용자 "${username}"을(를) 삭제하시겠습니까?`, { confirmText: '삭제', danger: true });
+    if (!ok) return;
 
     try {
       await authService.deleteUser(userId);
       setUsers(prev => prev.filter(user => user.id !== userId));
+      showToast('삭제되었습니다.');
     } catch (err) {
-      setError('사용자 삭제에 실패했습니다.');
-      console.error('Delete user error:', err);
+      showApiError(err, '사용자 삭제에 실패했습니다.');
     }
   };
 
   const handleBlockUser = async (userId, username, isBlocked) => {
     const action = isBlocked ? '차단 해제' : '차단';
-    if (!window.confirm(`사용자 "${username}"을(를) ${action}하시겠습니까?`)) {
-      return;
-    }
+    const ok = await showConfirm(`사용자 "${username}"을(를) ${action}하시겠습니까?`, { danger: !isBlocked });
+    if (!ok) return;
 
     try {
       await authService.blockUser(userId, !isBlocked);
       setUsers(prev => prev.map(user => 
         user.id === userId ? { ...user, isBlocked: !isBlocked } : user
       ));
+      showToast(`${action} 되었습니다.`);
     } catch (err) {
-      setError(`사용자 ${action}에 실패했습니다.`);
-      console.error('Block user error:', err);
+      showApiError(err, `사용자 ${action}에 실패했습니다.`);
     }
   };
 

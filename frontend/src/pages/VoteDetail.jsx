@@ -13,6 +13,8 @@ const VoteDetail = () => {
   const [error, setError] = useState('');
   const [selectedOption, setSelectedOption] = useState('');
   const [hasVoted, setHasVoted] = useState(false);
+  const [userSelectedOptionId, setUserSelectedOptionId] = useState(null);
+  const [isReVoting, setIsReVoting] = useState(false);
 
   useEffect(() => {
     const fetchVote = async () => {
@@ -24,9 +26,13 @@ const VoteDetail = () => {
           voteData = await voteService.getVoteById(id);
         }
         setVote(voteData);
-        
-        // 사용자가 이미 투표했는지 확인 (실제로는 백엔드에서 확인)
-        // setHasVoted(voteData.hasUserVoted);
+        if (voteData.hasUserVoted) {
+          setHasVoted(true);
+          setUserSelectedOptionId(voteData.userSelectedOptionId ?? null);
+          setSelectedOption(
+            voteData.userSelectedOptionId != null ? String(voteData.userSelectedOptionId) : ''
+          );
+        }
       } catch (err) {
         setError('투표 정보를 불러올 수 없습니다.');
         console.error('Vote fetch error:', err);
@@ -53,16 +59,22 @@ const VoteDetail = () => {
     setError('');
 
     try {
-      await voteService.participateInVote(id, parseInt(selectedOption));
-      
-      // 투표 후 업데이트된 데이터 다시 가져오기
+      if (isReVoting) {
+        await voteService.changeVote(id, parseInt(selectedOption));
+      } else {
+        await voteService.participateInVote(id, parseInt(selectedOption));
+      }
+
       const updatedVote = await voteService.getVoteWithUserInfo(id);
       setVote(updatedVote);
       setHasVoted(true);
-      setSelectedOption('');
-      
-      // 성공 메시지
-      setError('투표가 완료되었습니다!');
+      setUserSelectedOptionId(updatedVote.userSelectedOptionId ?? null);
+      setSelectedOption(
+        updatedVote.userSelectedOptionId != null ? String(updatedVote.userSelectedOptionId) : ''
+      );
+      setIsReVoting(false);
+
+      setError(isReVoting ? '투표가 변경되었습니다!' : '투표가 완료되었습니다!');
       setTimeout(() => setError(''), 3000);
     } catch (err) {
       setError(err.message);
@@ -187,26 +199,31 @@ const VoteDetail = () => {
               {vote.options.map((option) => {
                 const percentage = getProgressPercentage(option.voteCount, vote.totalVotes);
                 const isSelected = selectedOption === option.id.toString();
-                
+                const isPreviousChoice =
+                  userSelectedOptionId != null && option.id === userSelectedOptionId;
+                const editable = vote.isActive && (!hasVoted || isReVoting);
+
                 return (
                   <div
                     key={option.id}
-                    className={`border rounded-lg p-4 transition-all cursor-pointer ${
-                      hasVoted || !vote.isActive
-                        ? 'bg-gray-50 cursor-not-allowed'
-                        : isSelected
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                    className={`border rounded-lg p-4 transition-all ${
+                      editable
+                        ? isSelected
+                          ? 'border-blue-500 bg-blue-50 cursor-pointer'
+                          : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50 cursor-pointer'
+                        : isPreviousChoice
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'bg-gray-50 border-gray-200'
                     }`}
                     onClick={() => {
-                      if (!hasVoted && vote.isActive) {
+                      if (editable) {
                         setSelectedOption(isSelected ? '' : option.id.toString());
                       }
                     }}
                   >
                     <div className="flex justify-between items-center mb-2">
                       <div className="flex items-center">
-                        {!hasVoted && vote.isActive && (
+                        {editable && (
                           <input
                             type="radio"
                             name="voteOption"
@@ -219,6 +236,11 @@ const VoteDetail = () => {
                         <span className="text-lg font-medium text-gray-900">
                           {option.optionText}
                         </span>
+                        {isPreviousChoice && !editable && (
+                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">
+                            내 선택
+                          </span>
+                        )}
                       </div>
                       <div className="text-right">
                         <span className="text-lg font-bold text-gray-900">
@@ -229,7 +251,7 @@ const VoteDetail = () => {
                         </span>
                       </div>
                     </div>
-                    
+
                     {/* 진행률 바 */}
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
@@ -243,23 +265,46 @@ const VoteDetail = () => {
             </div>
 
             {/* 투표 버튼 */}
-            {vote.isActive && !hasVoted && (
+            {vote.isActive && (!hasVoted || isReVoting) && (
               <div className="mt-8 text-center">
                 {isAuthenticated ? (
-                  <button
-                    onClick={handleVote}
-                    disabled={voting || !selectedOption}
-                    className="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors"
-                  >
-                    {voting ? (
-                      <div className="flex items-center justify-center">
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                        투표 중...
-                      </div>
-                    ) : (
-                      '투표하기'
+                  <div className="flex justify-center gap-3">
+                    {isReVoting && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsReVoting(false);
+                          setSelectedOption(
+                            userSelectedOptionId != null ? String(userSelectedOptionId) : ''
+                          );
+                          setError('');
+                        }}
+                        className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-6 rounded-lg text-lg transition-colors"
+                      >
+                        취소
+                      </button>
                     )}
-                  </button>
+                    <button
+                      onClick={handleVote}
+                      disabled={
+                        voting ||
+                        !selectedOption ||
+                        (isReVoting && selectedOption === String(userSelectedOptionId))
+                      }
+                      className="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors"
+                    >
+                      {voting ? (
+                        <div className="flex items-center justify-center">
+                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                          처리 중...
+                        </div>
+                      ) : isReVoting ? (
+                        '변경 저장'
+                      ) : (
+                        '투표하기'
+                      )}
+                    </button>
+                  </div>
                 ) : (
                   <div className="text-center">
                     <p className="text-gray-600 mb-4">투표하려면 로그인이 필요합니다</p>
@@ -274,11 +319,21 @@ const VoteDetail = () => {
               </div>
             )}
 
-            {hasVoted && (
-              <div className="mt-8 text-center">
-                <div className="bg-green-100 border border-green-300 rounded-lg p-4">
-                  <p className="text-green-800 font-medium">이미 이 투표에 참여하셨습니다.</p>
+            {hasVoted && !isReVoting && vote.isActive && (
+              <div className="mt-8 text-center space-y-3">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <p className="text-blue-800 font-medium">이 투표에 참여하셨습니다. 선택을 변경하려면 다시 투표하기를 눌러주세요.</p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsReVoting(true);
+                    setError('');
+                  }}
+                  className="bg-white hover:bg-blue-50 text-blue-600 font-bold py-3 px-8 rounded-lg text-lg border-2 border-blue-500 transition-colors"
+                >
+                  다시 투표하기
+                </button>
               </div>
             )}
 

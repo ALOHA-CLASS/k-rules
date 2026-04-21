@@ -15,7 +15,9 @@ export const authService = {
       const user = {
         username: data.username,
         email: data.email,
-        role: data.role
+        role: data.role,
+        nickname: data.nickname || data.username,
+        name: data.name || data.nickname || data.username,
       };
       
       console.log('🔑 추출된 토큰:', token);
@@ -31,7 +33,12 @@ export const authService = {
       return { token, user };
     } catch (error) {
       console.error('Login error:', error);
-      throw new Error(error.response?.data || '로그인에 실패했습니다.');
+      const data = error.response?.data;
+      const msg =
+        (data && typeof data === 'object' && (data.message || data.error))
+        || (typeof data === 'string' ? data : null)
+        || '로그인에 실패했습니다.';
+      throw new Error(msg);
     }
   },
 
@@ -42,7 +49,12 @@ export const authService = {
       return response.data;
     } catch (error) {
       console.error('Register error:', error);
-      throw new Error(error.response?.data || '회원가입에 실패했습니다.');
+      const data = error.response?.data;
+      const msg =
+        (data && typeof data === 'object' && (data.message || data.error))
+        || (typeof data === 'string' ? data : null)
+        || '회원가입에 실패했습니다.';
+      throw new Error(msg);
     }
   },
 

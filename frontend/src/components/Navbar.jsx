@@ -1,12 +1,24 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 
+const NavLink = ({ to, children, active }) => (
+  <Link
+    to={to}
+    className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
+      active
+        ? 'bg-neutral-900 text-white'
+        : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'
+    }`}
+  >
+    {children}
+  </Link>
+);
+
 const Navbar = () => {
   const { user, logout, isAuthenticated, isAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-
-  const isActive = (path) => location.pathname === path;
+  const isActive = (p) => location.pathname === p;
 
   const handleLogout = () => {
     logout();
@@ -14,100 +26,39 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="bg-white shadow-lg border-b">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          {/* 로고 및 메인 네비게이션 */}
-          <div className="flex items-center">
-            <Link to="/" className="flex-shrink-0">
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                국룰.com
-              </h1>
-            </Link>
-            
-            {/* 메인 메뉴 */}
-            <div className="hidden md:ml-10 md:flex md:space-x-8">
-              <Link
-                to="/"
-                className={`${
-                  isActive('/') 
-                    ? 'border-blue-500 text-blue-600' 
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                } inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors`}
-              >
-                홈
-              </Link>
-              <Link
-                to="/votes"
-                className={`${
-                  isActive('/votes') 
-                    ? 'border-blue-500 text-blue-600' 
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                } inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors`}
-              >
-                투표 목록
-              </Link>
-              {isAuthenticated && (
-                <Link
-                  to="/my-votes"
-                  className={`${
-                    isActive('/my-votes') 
-                      ? 'border-blue-500 text-blue-600' 
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
-                  } inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors`}
-                >
-                  내 투표
-                </Link>
-              )}
-              {isAdmin && (
-                <Link
-                  to="/admin"
-                  className={`${
-                    isActive('/admin') 
-                      ? 'border-blue-500 text-blue-600' 
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
-                  } inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors`}
-                >
-                  관리자
-                </Link>
-              )}
-            </div>
-          </div>
+    <header className="sticky top-0 z-40 backdrop-blur-md bg-[var(--color-paper)]/80 border-b border-neutral-200">
+      <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-2">
+          <span className="w-7 h-7 rounded-lg bg-neutral-900 text-white grid place-items-center text-sm font-serif">국</span>
+          <span className="font-serif text-lg tracking-tight">국룰</span>
+          <span className="text-xs text-neutral-400">.com</span>
+        </Link>
 
-          {/* 사용자 메뉴 */}
-          <div className="flex items-center space-x-4">
-            {isAuthenticated ? (
-              <>
-                <span className="text-gray-700 text-sm">
-                  안녕하세요, <span className="font-medium">{user.username}</span>님
-                </span>
-                <button
-                  onClick={handleLogout}
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                >
-                  로그아웃
-                </button>
-              </>
-            ) : (
-              <div className="space-x-2">
-                <Link
-                  to="/login"
-                  className="text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium transition-colors"
-                >
-                  로그인
-                </Link>
-                <Link
-                  to="/register"
-                  className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                >
-                  회원가입
-                </Link>
-              </div>
-            )}
-          </div>
+        <div className="hidden md:flex items-center gap-1">
+          <NavLink to="/" active={isActive('/')}>홈</NavLink>
+          <NavLink to="/votes" active={isActive('/votes')}>투표</NavLink>
+          {isAuthenticated && <NavLink to="/my-votes" active={isActive('/my-votes')}>내 투표</NavLink>}
+          {isAuthenticated && <NavLink to="/mypage" active={isActive('/mypage')}>마이페이지</NavLink>}
+          {isAdmin && <NavLink to="/admin" active={isActive('/admin')}>관리자</NavLink>}
         </div>
-      </div>
-    </nav>
+
+        <div className="flex items-center gap-2">
+          {isAuthenticated ? (
+            <>
+              <span className="hidden sm:block text-sm text-neutral-600">
+                <span className="font-medium text-neutral-900">{user?.nickname || user?.username}</span>
+              </span>
+              <button onClick={handleLogout} className="btn-ghost">로그아웃</button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn-ghost">로그인</Link>
+              <Link to="/signup" className="btn-primary">시작하기</Link>
+            </>
+          )}
+        </div>
+      </nav>
+    </header>
   );
 };
 

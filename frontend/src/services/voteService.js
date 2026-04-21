@@ -41,6 +41,16 @@ export const voteService = {
     }
   },
 
+  // 재투표 (기존 선택 변경)
+  changeVote: async (id, voteOptionId) => {
+    try {
+      const response = await api.put(`/votes/${id}/participate`, { voteOptionId });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || '재투표에 실패했습니다.');
+    }
+  },
+
   // 사용자 투표 기록 가져오기
   getUserVoteHistory: async () => {
     try {

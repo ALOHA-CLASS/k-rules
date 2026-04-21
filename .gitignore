@@ -1,3 +1,13 @@
+# Java
+bin/
+classes/
+build/
+target/
+application-oauth.yml
+
+# Docs with secrets (local only)
+OAuth2.md
+
 # Logs
 logs
 *.log

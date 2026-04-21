@@ -37,6 +37,9 @@ public class Vote {
     
     @Column(name = "is_active")
     private Boolean isActive = true;
+
+    @Column(name = "allow_multiple", nullable = false)
+    private Boolean allowMultiple = false;
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -54,6 +57,8 @@ public class Vote {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
+        if (allowMultiple == null) allowMultiple = false;
+        if (isActive == null) isActive = true;
     }
     
     @PreUpdate

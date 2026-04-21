@@ -107,7 +107,7 @@ const EditVote = ({ isOpen, onClose, voteId, onVoteUpdated }) => {
       onVoteUpdated();
       onClose();
     } catch (err) {
-      setError('투표 수정에 실패했습니다.');
+      setError(err.message || '투표 수정에 실패했습니다.');
       console.error('Update vote error:', err);
     } finally {
       setLoading(false);

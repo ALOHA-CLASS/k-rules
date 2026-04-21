@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import CreateVote from '../components/admin/CreateVote.jsx';
 import EditVote from '../components/admin/EditVote.jsx';
 import UserManagement from '../components/admin/UserManagement.jsx';
+import { showConfirm, showApiError, showToast } from '../utils/alert';
 
 const AdminDashboard = () => {
   const [votes, setVotes] = useState([]);
@@ -52,19 +53,17 @@ const AdminDashboard = () => {
   }, []);
 
   const handleDeleteVote = async (voteId) => {
-    if (!window.confirm('정말로 이 투표를 삭제하시겠습니까?')) {
-      return;
-    }
+    const ok = await showConfirm('정말로 이 투표를 삭제하시겠습니까?', { confirmText: '삭제', danger: true });
+    if (!ok) return;
 
     try {
       await voteService.deleteVote(voteId);
       setVotes(votes.filter(vote => vote.id !== voteId));
-      
-      // 통계 업데이트
       const updatedVotes = votes.filter(vote => vote.id !== voteId);
       updateStats(updatedVotes);
+      showToast('삭제되었습니다.');
     } catch (err) {
-      setError('투표 삭제에 실패했습니다.');
+      showApiError(err, '투표 삭제에 실패했습니다.');
       console.error('Delete vote error:', err);
     }
   };

@@ -16,4 +16,6 @@ public class VoteCreateRequest {
     private List<String> options;
     private LocalDateTime startDate;
     private LocalDateTime endDate;
+    private Boolean isActive;
+    private Boolean allowMultiple;
 }

@@ -61,6 +61,17 @@ public class VoteController {
         return ResponseEntity.ok(vote);
     }
 
+    @PutMapping("/{id}/participate")
+    @Operation(summary = "재투표", description = "기존 투표 선택을 새 옵션으로 변경합니다.")
+    @ApiResponse(responseCode = "200", description = "재투표 성공")
+    public ResponseEntity<VoteResponse> changeVote(
+            @PathVariable("id") Long id,
+            @RequestBody VoteRequest request,
+            Authentication authentication) {
+        VoteResponse vote = voteService.changeVote(id, request, authentication.getName());
+        return ResponseEntity.ok(vote);
+    }
+
     @GetMapping("/my-votes")
     @Operation(summary = "사용자 투표 내역 조회", description = "현재 로그인한 사용자의 투표 내역을 조회합니다.")
     @ApiResponse(responseCode = "200", description = "사용자 투표 내역 조회 성공")

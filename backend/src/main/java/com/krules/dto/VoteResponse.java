@@ -18,6 +18,7 @@ public class VoteResponse {
     private LocalDateTime startDate;
     private LocalDateTime endDate;
     private Boolean isActive;
+    private Boolean allowMultiple;
     private LocalDateTime createdAt;
     private List<VoteOptionResponse> options;
     private Long totalVotes;
