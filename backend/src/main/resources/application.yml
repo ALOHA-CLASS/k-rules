@@ -13,9 +13,9 @@ spring:
   profiles:
     include:
       # 로컬 개발 (실서버 배포 시 주석 처리)
-      - local
+      # - local
       # 실서버 배포 (로컬 개발 시 주석 처리)
-      # - server
+      - server
       - common
       - oauth
 # spring:

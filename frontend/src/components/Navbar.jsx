@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
+import logo from '../assets/images/logo.png';
 
 const NavLink = ({ to, children, active }) => (
   <Link
@@ -29,9 +30,7 @@ const Navbar = () => {
     <header className="sticky top-0 z-40 backdrop-blur-md bg-[var(--color-paper)]/80 border-b border-neutral-200">
       <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-neutral-900 text-white grid place-items-center text-sm font-serif">국</span>
-          <span className="font-serif text-lg tracking-tight">국룰</span>
-          <span className="text-xs text-neutral-400">.com</span>
+          <img src={logo} alt="국룰.com" className="h-8 w-auto" />
         </Link>
 
         <div className="hidden md:flex items-center gap-1">

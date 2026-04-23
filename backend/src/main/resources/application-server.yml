@@ -8,8 +8,8 @@ spring:
 
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/krules?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true&characterEncoding=UTF-8
-    username: user
-    password: 12345678
+    username: aloha
+    password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       maximum-pool-size: 20
@@ -20,16 +20,18 @@ db:
 # 실서버는 프론트 URL 이 다름 (배포 도메인으로 교체)
 app:
   frontend:
-    user-url: https://krules.example.com
-    admin-url: https://admin.krules.example.com
+    user-url: https://xn--3e0b91t.com
+    admin-url: https://admin.xn--3e0b91t.com
   cors:
     allowed-origins:
-      - https://krules.example.com
-      - https://admin.krules.example.com
+      - https://xn--3e0b91t.com
+      - https://admin.xn--3e0b91t.com
   oauth2:
-    authorized-redirect-uri: https://krules.example.com/oauth2/redirect
+    authorized-redirect-uri: https://xn--3e0b91t.com/oauth2/redirect
 
 logging:
   level:
     com.krules: WARN
     root: WARN
+
+

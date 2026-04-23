@@ -47,8 +47,8 @@ const Home = () => {
             </span>
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            모두가 참여하는 온라인 투표 플랫폼에서 의견을 나누고 결정을 내려보세요.
-            투명하고 공정한 투표 시스템으로 민주적 의사결정을 경험하세요.
+            “너는 어때? 나는 이래"
+            나의 생각과 함께, 더 나은 선택을 만들어가요.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
